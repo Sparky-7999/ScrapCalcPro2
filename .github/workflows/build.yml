@@ -41,8 +41,9 @@ jobs:
       - name: Build debug APK
         run: |
           sudo chmod -R a+rwX "$ANDROID_HOME"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-33"
-          sed -i "s|^\[app\]|[app]\nandroid.sdk_path = $ANDROID_HOME|" buildozer.spec
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;34.0.0" "platforms;android-33"
+          sed -i "s|^\[app\]|[app]\nandroid.sdk_path = $ANDROID_HOME\nandroid.skip_update = True|" buildozer.spec
           buildozer -v android debug
 
       - name: Upload APK
