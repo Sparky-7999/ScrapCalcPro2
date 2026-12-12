@@ -39,7 +39,11 @@ jobs:
           python -m pip install git+https://github.com/kivy/buildozer.git@master cython==0.29.36
 
       - name: Build debug APK
-        run: buildozer -v android debug
+        run: |
+          sudo chmod -R a+rwX "$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-33"
+          sed -i "s|^\[app\]|[app]\nandroid.sdk_path = $ANDROID_HOME|" buildozer.spec
+          buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
